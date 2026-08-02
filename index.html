@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AJ TRADERS - POS & Billing 10.0</title>
+    
+    <!-- App Icons for Desktop and Mobile Home Screen -->
+    <link rel="icon" type="image/png" href="Gemini_Generated_Image_qnzlhuqnzlhuqnzl.png">
+    <link rel="apple-touch-icon" href="Gemini_Generated_Image_qnzlhuqnzlhuqnzl.png">
+
+    <!-- jsPDF for A4 PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    
+    <style>
+        /* Modern App Styles & Color Palette */
+        :root { 
+            --primary: #4361ee; 
+            --secondary: #3f37c9; 
+            --success: #2ecc71; 
+            --warning: #f39c12; 
+            --danger: #e74c3c; 
+            --dark: #1e293b; 
+            --light: #f8f9fa;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; 
+            padding: 0; 
+            min-height: 100vh;
+            /* App Background with Logo */
+            background-image: url('Gemini_Generated_Image_qnzlhuqnzlhuqnzl.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        /* Frosted overlay so text is readable over the dark logo */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(248, 249, 250, 0.92); 
+            z-index: -1;
+        }
+
+        /* Header Decorations */
+        header { 
+            background: linear-gradient(90deg, var(--dark), var(--primary)); 
+            color: white; 
+            padding: 15px 25px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            border-bottom: 3px solid var(--warning);
+        }
+        .menu-btn { background: none; border: none; color: white; font-size: 28px; cursor: pointer; transition: transform 0.2s; }
+        .menu-btn:hover { transform: scale(1.1); }
+        
+        /* Desktop Logo Styling in Header */
+        .header-brand { display: flex; align-items: center; gap: 12px; }
+        .header-logo { height: 40px; width: 40px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.4); object-fit: cover; }
+        header h2 { margin: 0; letter-spacing: 2px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); font-weight: 800; font-size: 24px; }
+        
+        /* Enhanced Sidebar Styles */
+        #sidebar { 
+            height: 100%; width: 300px; position: fixed; top: 0; left: -300px; 
+            background-color: #fff; box-shadow: 5px 0 15px rgba(0,0,0,0.3); 
+            transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1); z-index: 1000; 
+            display: flex; flex-direction: column; 
+        }
+        #sidebar.active { left: 0; }
+        .sidebar-content { flex-grow: 1; overflow-y: auto; }
+        .sidebar-footer { padding: 15px; border-top: 1px solid #eee; background: #fafafa; }
+        
+        .sidebar-header { padding: 25px 20px; background: linear-gradient(135deg, var(--dark), #334155); color: white; font-size: 22px; font-weight: bold; text-align: center; border-bottom: 4px solid var(--primary); }
+        .sidebar-menu { list-style: none; padding: 0; margin: 0; }
+        .sidebar-menu li { padding: 16px 20px; border-bottom: 1px solid #f1f5f9; cursor: pointer; font-size: 16px; font-weight: 600; color: #334155; transition: all 0.2s; display: flex; align-items: center; gap: 12px; }
+        .sidebar-menu li:hover { background: #e2e8f0; color: var(--primary); padding-left: 25px; border-left: 4px solid var(--primary); }
+        
+        #overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(2px); z-index: 999; }
+        #overlay.active { display: block; }
+        
+        /* Dashboard Boxes */
+        .dash-box { margin: 15px; padding: 20px; border-radius: 12px; color: white; font-weight: bold; text-align: center; cursor: pointer; box-shadow: var(--shadow); transition: transform 0.2s; }
+        .dash-box:hover { transform: translateY(-3px); }
+        .gain-box { background: linear-gradient(135deg, #28a745, #20c997); }
+        .pending-box { background: linear-gradient(135deg, #ffc107, #fd7e14); color: #fff; text-shadow: 1px 1px 2px rgba(0,0,0,0.3); }
+        
+        .gpay-box { margin: 15px; border-radius: 12px; text-align: center; padding: 15px; background: #fff; box-shadow: var(--shadow); border: 2px dashed var(--primary); }
+        .gpay-box img { max-width: 120px; border-radius: 8px; margin-top: 10px; }
+        .gpay-box div { font-weight: bold; color: var(--dark); font-size: 18px; }
+
+        /* Main Content & Animations */
+        .container { padding: 20px; max-width: 1100px; margin: auto; position: relative; z-index: 1; }
+        .section { display: none; background: rgba(255, 255, 255, 0.98); padding: 30px; border-radius: 15px; box-shadow: var(--shadow); margin-bottom: 20px; border-top: 5px solid var(--primary); animation: fadeIn 0.4s ease-out; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        
+        h3 { color: var(--dark); border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-top: 0; font-size: 24px; }
+        
+        /* Forms and Buttons */
+        input, select { padding: 12px; margin: 8px 0; width: 100%; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; transition: border-color 0.3s; }
+        input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2); }
+        
+        .row { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
+        .row > * { flex: 1; min-width: 120px; }
+        
+        .btn { padding: 12px 20px; border: none; color: white; cursor: pointer; border-radius: 8px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; font-size: 14px; transition: all 0.3s ease; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: inline-flex; justify-content: center; align-items: center; gap: 5px;}
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,0.15); filter: brightness(110%); }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); }
+        .btn-success { background: linear-gradient(135deg, var(--success), #27ae60); }
+        .btn-danger { background: linear-gradient(135deg, var(--danger), #c0392b); }
+        .btn-warning { background: linear-gradient(135deg, var(--warning), #d35400); color: white; }
+        .btn-edit { background: linear-gradient(135deg, #6c757d, #495057); color: white; padding: 8px 15px; font-size: 12px; }
+
+        /* Fancy Tables */
+        table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 20px; border-radius: 8px; overflow: hidden; box-shadow: 0 0 20px rgba(0,0,0,0.05); }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: var(--dark); color: white; text-transform: uppercase; font-size: 13px; letter-spacing: 1px; }
+        tr { transition: background 0.2s; background: white; }
+        tr:hover { background-color: #f1f5f9; }
+        tr:last-child td { border-bottom: none; }
+        
+        /* Modals */
+        .modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.9); background: white; padding: 30px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); z-index: 1001; width: 90%; max-width: 450px; border-radius: 15px; transition: transform 0.3s; border-top: 5px solid var(--primary); }
+        .modal.active { display: block; transform: translate(-50%, -50%) scale(1); }
+        .modal h3 { text-align: center; border-bottom: none; margin-bottom: 5px;}
+        
+        /* Summary Totals */
+        .summary-box { background: #f8f9fa; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; margin-top: 20px; }
+        .summary-box h4 { margin: 5px 0; color: #64748b; }
+        .summary-box h3 { margin: 10px 0 0 0; color: var(--success); font-size: 28px; border: none; }
+
+        /* Customer Autocomplete Suggestions Box */
+        .suggestions-box {
+            position: absolute; top: calc(100% - 5px); left: 0; right: 0; background: white;
+            border: 1px solid #cbd5e1; border-top: none; border-radius: 0 0 8px 8px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2); z-index: 10; display: none; 
+            max-height: 250px; overflow-y: auto;
+        }
+        .suggestion-item { padding: 12px 15px; cursor: pointer; border-bottom: 1px solid #f1f5f9; text-align: left; transition: background 0.2s;}
+        .suggestion-item:hover { background: #e2e8f0; }
+        .suggestion-item:last-child { border-bottom: none; }
+        .monthly-badge { font-size: 11px; background: var(--warning); color: white; padding: 3px 6px; border-radius: 4px; margin-left: 8px; font-weight: bold; }
+        .discount-badge { background: #e0e7ff; color: var(--primary); padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; border: 1px solid #c7d2fe; }
+
+        /* Thermal Bill Print Styles (ENLARGED & DECORATED) */
+        #print-area { display: none; }
+        .thermal-bill { font-family: 'Arial', sans-serif; width: 58mm; margin: 0 auto; background: white; padding: 5px; box-sizing: border-box; position: relative; color: black; overflow: hidden; }
+        
+        /* Thermal Background Watermark */
+        .thermal-bill::before { 
+            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
+            background: url('Gemini_Generated_Image_qnzlhuqnzlhuqnzl.png') center center no-repeat; 
+            background-size: cover; opacity: 0.10; z-index: 0; 
+        }
+
+        .thermal-bill * { position: relative; z-index: 1; color: black !important; }
+        
+        .bill-header { text-align: center; margin-bottom: 12px; }
+        /* Enlarged and Stylized Shop Name */
+        .shop-name { font-size: 28px; font-weight: 900; margin: 0; text-transform: uppercase; font-family: 'Impact', 'Arial Black', sans-serif; letter-spacing: 1px; }
+        
+        .shop-phone { font-size: 14px; font-weight: bold; margin: 5px 0; }
+        .shop-address { font-size: 12px; margin: 0; font-weight: 600; line-height: 1.2; }
+        
+        .margin-line { border-top: 2px dashed #000; margin: 8px 0; }
+        
+        /* Enlarged Customer Info */
+        .bill-info { font-size: 14px; font-weight: bold; margin-bottom: 8px; display: flex; flex-direction: column; gap: 4px; }
+        
+        /* Enlarged Table */
+        .bill-table { width: 100%; font-size: 14px; border: none; margin-bottom: 10px; box-shadow: none; border-radius: 0; border-collapse: collapse; }
+        .bill-table th { border-bottom: 2px solid #000; padding: 6px 0; text-align: left; font-weight: 800; background: transparent; text-transform: uppercase; }
+        .bill-table td { border-bottom: 1px dashed #999; padding: 6px 0; font-weight: 600; }
+        .bill-table th:last-child, .bill-table td:last-child { text-align: right; }
+        
+        /* Enlarged Totals */
+        .bill-totals { font-size: 14px; text-align: right; font-weight: bold; margin-top: 10px; }
+        .bill-totals div { margin-bottom: 4px; }
+        
+        /* Massive Grand Total Highlight */
+        .grand-total-box { font-size: 20px; font-weight: 900; margin-top: 8px; border-top: 2px solid #000; border-bottom: 2px solid #000; padding: 8px 0; }
+        
+        /* Attractive Wishes Footer */
+        .wishes { text-align: center; margin-top: 20px; font-size: 20px; font-weight: bold; font-family: 'Brush Script MT', 'Lucida Handwriting', cursive; letter-spacing: 1px; }
+        .wishes-sub { text-align: center; font-size: 12px; margin-top: 5px; font-weight: bold; font-style: italic; margin-bottom: 15px;}
+
+        /* PRINT MEDIA QUERY - STRICTLY CONSTRAINED TO RECEIPT SIZE */
+        @media print {
+            /* Hide the background image overlay */
+            body::before { display: none !important; }
+            
+            /* Remove margins/padding from body to prevent extra space */
+            body { margin: 0; padding: 0; background: white; min-height: 0; height: auto; }
+            
+            /* Completely remove EVERYTHING from the document flow except the print area */
+            body > *:not(#print-area) { display: none !important; }
+            
+            /* Show ONLY the print area */
+            #print-area { display: block !important; position: static; width: 58mm; margin: 0; padding: 0; }
+            
+            /* Auto height allows the printer to cut exactly at the end of the text */
+            @page { size: 58mm auto; margin: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Hidden Logo for PDF Watermark Rendering -->
+    <img id="pdf-logo" src="Gemini_Generated_Image_qnzlhuqnzlhuqnzl.png" style="display:none;" />
+
+    <header>
+        <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+        <!-- DESKTOP LOGO INCLUDED HERE -->
+        <div style="width: 28px;"></div> <!-- Spacer to keep centered layout perfect -->
+    </header>
+
+    <div id="overlay" onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar Menu -->
+    <div id="sidebar">
+        <div class="sidebar-content">
+            <div class="sidebar-header">MENU</div>
+            
+            <div class="dash-box gain-box">
+                <div style="font-size: 14px; opacity: 0.9;">TOTAL GAIN</div>
+                <div style="font-size: 24px;">₹<span id="nav-total-gain">0</span></div>
+                <div style="font-size: 12px; margin-top: 8px; background: rgba(0,0,0,0.2); padding: 5px; border-radius: 5px;">
+                    Daily: ₹<span id="nav-daily-gain">0</span> | Weekly: ₹<span id="nav-weekly-gain">0</span>
+                </div>
+            </div>
+            
+            <div class="dash-box pending-box" onclick="showSection('pending-section')">
+                <div style="font-size: 14px; opacity: 0.9;">ALL PENDING</div>
+                <div style="font-size: 24px;">₹<span id="nav-total-pending">0</span></div>
+                <div style="font-size: 12px; margin-top: 8px;">Tap to view details ➔</div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li onclick="showSection('billing-section')">🛒 Billing Dashboard</li>
+                <li onclick="showSection('stock-section')">📦 Stock Management</li>
+                <li onclick="showSection('monthly-customer-section')">👥 Monthly Customers</li>
+                <li onclick="showSection('reports-section')">📊 Sales Reports</li>
+            </ul>
+
+            <div class="gpay-box">
+                <div>Scan to Pay (GPay)</div>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg" alt="QR Code">
+            </div>
+        </div>
+        
+        <div class="sidebar-footer">
+            <button class="btn btn-danger" style="width: 100%; padding: 15px; font-size: 16px; font-weight: 900; letter-spacing: 2px;" onclick="fullResetApp()">⚠️ FULL RESET ⚠️</button>
+        </div>
+    </div>
+
+    <!-- Main Content Containers -->
+    <div class="container">
+        
+        <!-- BILLING SECTION -->
+        <div id="billing-section" class="section active">
+            <h3>🛒 Create New Bill</h3>
+            <div class="row" style="position: relative;">
+                <div style="flex: 2; position: relative; min-width: 250px;">
+                    <input type="text" id="cust-name" placeholder="Type Customer Name..." onkeyup="showCustomerSuggestions()" autocomplete="off">
+                    <div id="customer-suggestions" class="suggestions-box"></div>
+                </div>
+                <input style="flex: 1;" type="text" id="cust-phone" placeholder="Mobile Number" onblur="checkCustomer()">
+            </div>
+            <div id="pending-alert" style="background: #fee2e2; color: #dc2626; padding: 10px; border-radius: 8px; margin-top: 10px; border: 1px solid #f87171; display: none; font-weight: bold;"></div>
+            
+            <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+            
+            <div class="row">
+                <select id="item-select" style="flex: 3; min-width: 200px;" onchange="handleItemSelect()"></select>
+                <input type="number" id="item-qty" placeholder="Qty" value="1" style="flex: 0.5; min-width: 60px;">
+                
+                <div style="display: flex; gap: 5px; flex: 1.5; min-width: 120px;">
+                    <select id="item-disc-type" style="width: 60px; padding: 12px 5px; flex-shrink: 0;">
+                        <option value="%">%</option>
+                        <option value="₹">₹</option>
+                    </select>
+                    <input type="number" id="item-discount" placeholder="Discount" value="0" style="flex: 1; width: 100%;">
+                </div>
+
+                <button class="btn btn-primary" onclick="addToCart()" style="flex: 1;">➕ Add</button>
+            </div>
+
+            <table id="cart-table">
+                <thead><tr><th>Item Description</th><th>Qty</th><th>Price</th><th>Discount</th><th>Total</th><th>Action</th></tr></thead>
+                <tbody id="cart-body"></tbody>
+            </table>
+
+            <div class="summary-box" style="text-align: right;">
+                <h4>Subtotal: ₹<span id="cart-subtotal">0</span></h4>
+                <h4>Total Discount: ₹<span id="cart-discount">0</span></h4>
+                <hr style="border-top: 1px dashed #cbd5e1; margin: 10px 0;">
+                <h3>Grand Total: ₹<span id="cart-grandtotal">0</span></h3>
+                <br>
+                <button class="btn btn-success" style="font-size: 18px; padding: 15px 30px;" onclick="openPaymentModal()">💳 PROCEED TO PAYMENT</button>
+            </div>
+        </div>
+
+        <!-- STOCK SECTION -->
+        <div id="stock-section" class="section">
+            <h3>📦 Stock Management</h3>
+            
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 20px;">
+                <h4 style="margin-top: 0; margin-bottom: 15px; color: var(--dark);">Add New Product</h4>
+                <div class="row">
+                    <input type="text" id="new-stock-name" placeholder="Item Name" style="flex: 2;">
+                    <input type="number" id="new-stock-price" placeholder="Price (₹)">
+                    <input type="number" id="new-stock-qty" placeholder="Opening Qty">
+                </div>
+                <div class="row" style="margin-top: 10px;">
+                    <div style="display: flex; gap: 5px; align-items: center; flex: 2; border: 1px solid #cbd5e1; border-radius: 8px; padding-left: 10px; background: white;">
+                        <span style="font-weight: bold; color: #64748b; font-size: 14px;">Default Discount:</span>
+                        <select id="new-stock-disc-type" style="border: none; background: transparent; width: 60px; font-weight: bold; color: var(--primary);">
+                            <option value="%">%</option>
+                            <option value="₹">₹</option>
+                        </select>
+                        <input type="number" id="new-stock-disc-val" placeholder="Value (e.g. 10)" value="0" style="border: none; box-shadow: none;">
+                    </div>
+                    <button class="btn btn-primary" onclick="addStock()" style="flex: 1;">➕ Save to Stock</button>
+                </div>
+            </div>
+            
+            <button class="btn btn-warning" onclick="downloadStockReport()">📥 Download Stock Report (PDF)</button>
+            
+            <table id="stock-table">
+                <thead><tr><th>Product Name</th><th>Price</th><th>Balance</th><th>Def. Discount</th><th>Action</th></tr></thead>
+                <tbody id="stock-body"></tbody>
+            </table>
+        </div>
+
+        <!-- PENDING SECTION -->
+        <div id="pending-section" class="section">
+            <h3>⏳ Pending Payments</h3>
+            <table>
+                <thead><tr><th>Customer Name</th><th>Mobile Number</th><th>Balance Due (₹)</th><th>Action</th></tr></thead>
+                <tbody id="pending-body"></tbody>
+            </table>
+        </div>
+
+        <!-- MONTHLY CUSTOMERS SECTION -->
+        <div id="monthly-customer-section" class="section">
+            <h3>👥 Monthly Registered Customers</h3>
+            <div class="row" style="background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 20px;">
+                <input type="text" id="mc-name" placeholder="Customer Name">
+                <input type="text" id="mc-phone" placeholder="Mobile Number">
+                <input type="text" id="mc-address" placeholder="Customer Address">
+                <button class="btn btn-primary" onclick="addMonthlyCustomer()">💾 Save Customer</button>
+            </div>
+            <table>
+                <thead><tr><th>Customer Name</th><th>Mobile Number</th><th>Address</th></tr></thead>
+                <tbody id="mc-body"></tbody>
+            </table>
+        </div>
+
+        <!-- REPORTS SECTION -->
+        <div id="reports-section" class="section">
+            <h3>📊 Sales & Performance Reports</h3>
+            <div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 12px; border: 1px dashed #cbd5e1;">
+                <button class="btn btn-primary" style="font-size: 18px; padding: 15px 30px;" onclick="downloadSalesReport()">📥 Download Full Sales Summary (PDF)</button>
+                <p style="margin-top: 15px; color: #64748b;">Generates a beautifully formatted A4 document of all transactions.</p>
+            </div>
+        </div>
+
+        <!-- BILL ACTIONS VIEW (After Payment) -->
+        <div id="bill-actions-section" class="section" style="text-align: center;">
+            <div style="font-size: 60px; margin-bottom: -10px;">✅</div>
+            <h3 style="color: var(--success); border: none;">Bill Generated Successfully!</h3>
+            <p style="color: #64748b; margin-bottom: 30px;">Choose how you want to provide the receipt to the customer.</p>
+            
+            <div class="row" style="justify-content: center; max-width: 700px; margin: auto;">
+                <button class="btn btn-primary" onclick="printThermal()">🖨️ Thermal Print (58mm)</button>
+                <button class="btn btn-warning" onclick="saveA4PDF()">📄 Save A4 PDF</button>
+                <button class="btn btn-success" onclick="resetBilling()">🔄 Start New Bill</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modals -->
+
+    <!-- EDIT STOCK MODAL -->
+    <div class="modal-overlay" id="edit-stock-overlay" onclick="closeEditStockModal()"></div>
+    <div class="modal" id="edit-stock-modal" style="text-align: left;">
+        <h3>✏️ Edit Product</h3>
+        <p style="color: #64748b; margin-top:0; margin-bottom: 20px; text-align: center;">Update product details and pricing below.</p>
+        
+        <input type="hidden" id="edit-stock-id">
+        
+        <label style="font-size: 14px; font-weight: bold; color: var(--dark);">Product Name:</label>
+        <input type="text" id="edit-stock-name">
+        
+        <div class="row" style="margin: 0;">
+            <div style="flex: 1;">
+                <label style="font-size: 14px; font-weight: bold; color: var(--dark);">Price (₹):</label>
+                <input type="number" id="edit-stock-price">
+            </div>
+            <div style="flex: 1;">
+                <label style="font-size: 14px; font-weight: bold; color: var(--dark);">Total Qty:</label>
+                <input type="number" id="edit-stock-qty">
+            </div>
+        </div>
+
+        <label style="font-size: 14px; font-weight: bold; color: var(--dark); margin-top: 10px; display: block;">Default Discount:</label>
+        <div class="row" style="margin: 0; margin-bottom: 20px;">
+            <select id="edit-stock-disc-type" style="flex: 1;">
+                <option value="%">Percent (%)</option>
+                <option value="₹">Amount (₹)</option>
+            </select>
+            <input type="number" id="edit-stock-disc-val" style="flex: 2;">
+        </div>
+        
+        <div class="row">
+            <button class="btn btn-success" onclick="saveEditedStock()">💾 Save Changes</button>
+            <button class="btn btn-danger" onclick="closeEditStockModal()">Cancel</button>
+        </div>
+    </div>
+
+
+    <!-- Payment Modal -->
+    <div class="modal-overlay" id="payment-overlay" onclick="closePaymentModal()"></div>
+    <div class="modal" id="payment-modal" style="text-align: center;">
+        
+        <!-- STEP 1: CHOOSE STATUS -->
+        <div id="payment-step-1">
+            <h3 style="border-bottom: none; margin-bottom: 5px;">💳 Settle Bill</h3>
+            <p style="font-size: 16px; color: #64748b; margin-top: 0;">Choose payment status</p>
+            <h1 style="color: var(--primary); font-size: 40px; margin: 15px 0;">₹<span id="modal-total">0</span></h1>
+            
+            <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 20px;">
+                <button class="btn btn-success" style="padding: 15px; font-size: 18px;" onclick="showPaymentMethodSelection()">💵 PAID NOW</button>
+                <button class="btn btn-warning" style="padding: 15px; font-size: 18px;" onclick="finalizePayment('pending')">⏳ PENDING (PAY LATER)</button>
+            </div>
+        </div>
+
+        <!-- STEP 2: CHOOSE METHOD (CASH OR GPAY) -->
+        <div id="payment-step-2" style="display: none;">
+            <h3 style="border-bottom: none; margin-bottom: 15px;">Select Payment Method</h3>
+            
+            <div class="row" style="margin-bottom: 20px;">
+                <button class="btn" style="background: #28a745; font-size: 16px; padding: 15px;" onclick="selectMethod('cash')">💵 CASH</button>
+                <button class="btn" style="background: #4361ee; font-size: 16px; padding: 15px;" onclick="selectMethod('gpay')">📱 G PAY</button>
+            </div>
+            
+            <!-- Cash Input Section -->
+            <div id="cash-section" style="display: none; text-align: left; background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 15px;">
+                <label style="font-weight: bold; color: var(--dark);">Cash Received from Customer (₹):</label>
+                <input type="number" id="cash-received" oninput="calcBalance()" style="font-size: 24px; font-weight: bold; color: var(--primary); margin-top: 5px;">
+                <div style="margin-top: 15px; font-size: 20px; font-weight: bold; color: var(--dark);">
+                    Balance to Return: <span id="cash-balance" style="color: var(--danger); font-size: 28px; float: right;">₹0.00</span>
+                </div>
+            </div>
+
+            <!-- GPay QR Section -->
+            <div id="gpay-section" style="display: none; text-align: center; margin-bottom: 15px;">
+                <p style="font-size: 18px; font-weight: bold; color: var(--dark); margin-bottom: 10px;">Please scan the QR code to pay:</p>
+                <h2 style="color: var(--primary); margin-top: 0;">₹<span id="gpay-amount"></span></h2>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg" style="width: 200px; height: 200px; border-radius: 12px; border: 3px dashed var(--primary); padding: 10px; background: white;">
+            </div>
+
+            <button id="confirm-btn" class="btn btn-success" style="width: 100%; padding: 15px; font-size: 18px; display: none;" onclick="finalizePayment('paid')">✅ CONFIRM PAYMENT</button>
+            <button class="btn btn-danger" style="width: 100%; margin-top: 10px; padding: 10px;" onclick="backToStep1()">⬅️ Back</button>
+        </div>
+
+    </div>
+
+    <!-- Stock History Modal -->
+    <div class="modal-overlay" id="history-overlay" onclick="closeHistoryModal()"></div>
+    <div class="modal" id="history-modal" style="max-width: 600px; text-align: center;">
+        <h3>Purchase History: <span id="history-item-name" style="color: var(--primary);"></span></h3>
+        <div style="max-height: 300px; overflow-y: auto;">
+            <table>
+                <thead><tr><th>Date</th><th>Purchaser Name</th><th>Qty Sold</th></tr></thead>
+                <tbody id="history-body"></tbody>
+            </table>
+        </div>
+        <button class="btn btn-primary" style="margin-top: 20px; width: 100%;" onclick="closeHistoryModal()">Close</button>
+    </div>
+
+    <!-- Hidden Printable Thermal Bill (ENLARGED) -->
+    <div id="print-area">
+        <div class="thermal-bill" id="thermal-bill-content">
+            <div class="bill-header">
+                <h2 class="shop-name">AJ TRADERS</h2>
+                <div class="shop-phone">📞 Mob: 9447324315</div>
+                <p class="shop-address">Opp. Veterinary Hospital, Chittur Road,<br>Kozhinjampara, Palakkad</p>
+            </div>
+            
+            <div class="margin-line"></div>
+            
+            <div class="bill-info">
+                <div id="print-date"></div>
+                <div id="print-cust-name"></div>
+                <div id="print-cust-phone"></div>
+            </div>
+            
+            <div class="margin-line"></div>
+            
+            <table class="bill-table">
+                <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+                <tbody id="print-items"></tbody>
+            </table>
+            
+            <div class="bill-totals">
+                <div>Subtotal: ₹<span id="print-subtotal"></span></div>
+                <div>Discount: ₹<span id="print-discount"></span></div>
+                
+                <div class="grand-total-box">
+                    Grand Total: ₹<span id="print-total"></span>
+                </div>
+                
+                <div id="print-status" style="margin-top:10px; font-style: italic; font-size: 16px; font-weight: 900;"></div>
+            </div>
+            
+            <div class="wishes">
+                Thank You for Shopping!
+            </div>
+            <div class="wishes-sub">
+                Please Visit Again 😊
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA INITIALIZATION ---
+        let appData = JSON.parse(localStorage.getItem('ajTradersData')) || {
+            stocks: [],
+            customers: [],
+            transactions: [],
+            pendingBalances: {}
+        };
+
+        let currentCart = [];
+        let currentBillData = {};
+        let currentPaymentMethod = 'none';
+
+        // --- UI NAVIGATION ---
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('overlay').classList.toggle('active');
+        }
+
+        document.getElementById('overlay').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.remove('active');
+            document.getElementById('overlay').classList.remove('active');
+        });
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            document.getElementById('sidebar').classList.remove('active'); 
+            document.getElementById('overlay').classList.remove('active');
+            
+            if (sectionId === 'stock-section') renderStock();
+            if (sectionId === 'billing-section') loadStockDropdown();
+            if (sectionId === 'pending-section') renderPending();
+            if (sectionId === 'monthly-customer-section') renderMonthlyCustomers();
+        }
+
+        // --- DASHBOARD CALCULATIONS ---
+        function updateDashboard() {
+            let totalGain = 0; let dailyGain = 0; let weeklyGain = 0; let totalPending = 0;
+            const now = new Date();
+            const today = now.toDateString();
+            const oneWeekAgo = new Date(now.getTime() - (7 * 24 * 60 * 60 * 1000));
+
+            appData.transactions.forEach(tx => {
+                if(tx.status === 'paid') {
+                    totalGain += tx.total;
+                    let txDate = new Date(tx.date);
+                    if(txDate.toDateString() === today) dailyGain += tx.total;
+                    if(txDate >= oneWeekAgo) weeklyGain += tx.total;
+                }
+            });
+
+            for (let phone in appData.pendingBalances) {
+                totalPending += appData.pendingBalances[phone].amount;
+            }
+
+            document.getElementById('nav-total-gain').innerText = totalGain.toFixed(2);
+            document.getElementById('nav-daily-gain').innerText = dailyGain.toFixed(2);
+            document.getElementById('nav-weekly-gain').innerText = weeklyGain.toFixed(2);
+            document.getElementById('nav-total-pending').innerText = totalPending.toFixed(2);
+        }
+
+        // --- CUSTOMER AUTOCOMPLETE LOGIC ---
+        function showCustomerSuggestions() {
+            let input = document.getElementById('cust-name').value.toLowerCase();
+            let box = document.getElementById('customer-suggestions');
+            box.innerHTML = '';
+            
+            if (input.length < 1) {
+                box.style.display = 'none';
+                return;
+            }
+
+            let matches = appData.customers.filter(c => c.name.toLowerCase().includes(input));
+            
+            matches.sort((a, b) => {
+                if (a.type === 'monthly' && b.type !== 'monthly') return -1;
+                if (a.type !== 'monthly' && b.type === 'monthly') return 1;
+                return 0;
+            });
+
+            if (matches.length > 0) {
+                box.style.display = 'block';
+                matches.forEach(c => {
+                    let badge = c.type === 'monthly' ? '<span class="monthly-badge">⭐ Monthly</span>' : '';
+                    let item = document.createElement('div');
+                    item.className = 'suggestion-item';
+                    item.innerHTML = `<strong style="color: var(--dark); font-size: 16px;">${c.name}</strong> ${badge} <br><small style="color: #64748b;">Mob: ${c.phone}</small>`;
+                    item.onclick = () => selectSuggestedCustomer(c.name, c.phone);
+                    box.appendChild(item);
+                });
+            } else {
+                box.style.display = 'none';
+            }
+        }
+
+        function selectSuggestedCustomer(name, phone) {
+            document.getElementById('cust-name').value = name;
+            document.getElementById('cust-phone').value = phone;
+            document.getElementById('customer-suggestions').style.display = 'none';
+            checkCustomer(); 
+        }
+
+        document.addEventListener('click', function(e) {
+            if (e.target.id !== 'cust-name') {
+                let box = document.getElementById('customer-suggestions');
+                if (box) box.style.display = 'none';
+            }
+        });
+
+        // --- BILLING LOGIC ---
+        function loadStockDropdown() {
+            let select = document.getElementById('item-select');
+            select.innerHTML = '<option value="">-- Select Item from Stock --</option>';
+            
+            let sortedStocks = [...appData.stocks].sort((a,b) => a.name.localeCompare(b.name));
+            
+            sortedStocks.forEach(stock => {
+                if(stock.qty > 0) {
+                    select.innerHTML += `<option value="${stock.id}">${stock.name} (₹${stock.price}) - Bal: ${stock.qty}</option>`;
+                }
+            });
+        }
+
+        function handleItemSelect() {
+            let stockId = document.getElementById('item-select').value;
+            if(!stockId) {
+                document.getElementById('item-disc-type').value = "%";
+                document.getElementById('item-discount').value = "0";
+                return;
+            }
+            
+            let stock = appData.stocks.find(s => s.id == stockId);
+            if(stock) {
+                document.getElementById('item-disc-type').value = stock.discType || "%";
+                document.getElementById('item-discount').value = stock.discVal || "0";
+            }
+        }
+
+        function checkCustomer() {
+            let phone = document.getElementById('cust-phone').value;
+            let alertBox = document.getElementById('pending-alert');
+            alertBox.style.display = 'none';
+
+            let cust = appData.customers.find(c => c.phone === phone);
+            if(cust && document.getElementById('cust-name').value === "") {
+                document.getElementById('cust-name').value = cust.name;
+            }
+
+            if(appData.pendingBalances[phone] && appData.pendingBalances[phone].amount > 0) {
+                alertBox.innerHTML = `⚠️ Note: This customer has a previous pending balance of <b>₹${appData.pendingBalances[phone].amount}</b>.`;
+                alertBox.style.display = 'block';
+            }
+        }
+
+        function addToCart() {
+            let stockId = document.getElementById('item-select').value;
+            let qty = parseFloat(document.getElementById('item-qty').value);
+            
+            let discType = document.getElementById('item-disc-type').value;
+            let discInput = parseFloat(document.getElementById('item-discount').value) || 0;
+
+            if(!stockId || qty <= 0) return alert('Please select an item and enter a valid quantity.');
+            
+            let stock = appData.stocks.find(s => s.id == stockId);
+            if(qty > stock.qty) return alert(`Not enough stock! Only ${stock.qty} remaining.`);
+
+            let price = stock.price;
+            let subtotal = price * qty;
+            
+            let discountAmt = 0;
+            if(discType === '%') {
+                discountAmt = subtotal * (discInput / 100);
+            } else if (discType === '₹') {
+                discountAmt = discInput * qty;
+            }
+            
+            let total = subtotal - discountAmt;
+            if(total < 0) total = 0; 
+
+            currentCart.push({
+                stockId, name: stock.name, price, qty, discType, discInput, discountAmt, total, subtotal
+            });
+            
+            document.getElementById('item-select').value = '';
+            document.getElementById('item-qty').value = '1';
+            document.getElementById('item-disc-type').value = '%';
+            document.getElementById('item-discount').value = '0';
+            
+            renderCart();
+        }
+
+        function renderCart() {
+            let tbody = document.getElementById('cart-body');
+            tbody.innerHTML = '';
+            let sub = 0, disc = 0, grand = 0;
+
+            currentCart.forEach((item, index) => {
+                sub += item.subtotal;
+                disc += item.discountAmt;
+                grand += item.total;
+                
+                let discDisplay = item.discType === '%' ? `${item.discInput}%` : `₹${item.discInput}/unit`;
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td style="font-weight: bold;">${item.name}</td>
+                        <td>${item.qty}</td>
+                        <td>₹${item.price}</td>
+                        <td><span style="background: #e2e8f0; padding: 2px 6px; border-radius: 4px; font-size:12px;">${discDisplay}</span></td>
+                        <td style="font-weight: bold; color: var(--primary);">₹${item.total.toFixed(2)}</td>
+                        <td><button class="btn btn-danger" style="padding: 5px 10px; font-size: 12px;" onclick="currentCart.splice(${index},1); renderCart();">✖</button></td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('cart-subtotal').innerText = sub.toFixed(2);
+            document.getElementById('cart-discount').innerText = disc.toFixed(2);
+            document.getElementById('cart-grandtotal').innerText = grand.toFixed(2);
+        }
+
+        // --- PAYMENT MODAL LOGIC ---
+        function openPaymentModal() {
+            if(currentCart.length === 0) return alert('Cart is empty. Add items first.');
+            if(!document.getElementById('cust-name').value || !document.getElementById('cust-phone').value) {
+                return alert('Please enter Customer Name and Mobile Number.');
+            }
+            
+            document.getElementById('modal-total').innerText = document.getElementById('cart-grandtotal').innerText;
+            
+            // Reset to Step 1
+            document.getElementById('payment-step-1').style.display = 'block';
+            document.getElementById('payment-step-2').style.display = 'none';
+            document.getElementById('cash-section').style.display = 'none';
+            document.getElementById('gpay-section').style.display = 'none';
+            document.getElementById('confirm-btn').style.display = 'none';
+            document.getElementById('cash-received').value = '';
+            document.getElementById('cash-balance').innerText = '₹0.00';
+            currentPaymentMethod = 'none';
+
+            document.getElementById('payment-modal').classList.add('active');
+            document.getElementById('payment-overlay').classList.add('active');
+        }
+
+        function closePaymentModal() {
+            document.getElementById('payment-modal').classList.remove('active');
+            document.getElementById('payment-overlay').classList.remove('active');
+        }
+
+        function showPaymentMethodSelection() {
+            document.getElementById('payment-step-1').style.display = 'none';
+            document.getElementById('payment-step-2').style.display = 'block';
+        }
+
+        function backToStep1() {
+            document.getElementById('payment-step-1').style.display = 'block';
+            document.getElementById('payment-step-2').style.display = 'none';
+        }
+
+        function selectMethod(method) {
+            currentPaymentMethod = method;
+            document.getElementById('confirm-btn').style.display = 'block';
+            
+            if(method === 'cash') {
+                document.getElementById('cash-section').style.display = 'block';
+                document.getElementById('gpay-section').style.display = 'none';
+                document.getElementById('cash-received').focus();
+            } else if(method === 'gpay') {
+                document.getElementById('cash-section').style.display = 'none';
+                document.getElementById('gpay-section').style.display = 'block';
+                document.getElementById('gpay-amount').innerText = document.getElementById('cart-grandtotal').innerText;
+            }
+        }
+
+        function calcBalance() {
+            let total = parseFloat(document.getElementById('cart-grandtotal').innerText);
+            let received = parseFloat(document.getElementById('cash-received').value) || 0;
+            let balance = received - total;
+            if(balance < 0) balance = 0;
+            document.getElementById('cash-balance').innerText = '₹' + balance.toFixed(2);
+        }
+
+        function finalizePayment(status) {
+            let phone = document.getElementById('cust-phone').value;
+            let name = document.getElementById('cust-name').value;
+            let subtotal = parseFloat(document.getElementById('cart-subtotal').innerText);
+            let discount = parseFloat(document.getElementById('cart-discount').innerText);
+            let total = parseFloat(document.getElementById('cart-grandtotal').innerText);
+            let date = new Date().toISOString();
+            
+            let finalMethod = status === 'paid' ? currentPaymentMethod : 'pending';
+
+            // Deduct Stock
+            currentCart.forEach(cartItem => {
+                let stockItem = appData.stocks.find(s => s.id == cartItem.stockId);
+                if(stockItem) stockItem.qty -= cartItem.qty;
+            });
+
+            if(!appData.customers.find(c => c.phone === phone)) {
+                appData.customers.push({ name, phone, type: 'regular', address: '' });
+            }
+
+            if(status === 'pending') {
+                if(!appData.pendingBalances[phone]) appData.pendingBalances[phone] = { name, amount: 0 };
+                appData.pendingBalances[phone].amount += total;
+            } else if(status === 'paid' && appData.pendingBalances[phone] && appData.pendingBalances[phone].amount > 0) {
+                if(confirm("This customer has a previous pending balance of ₹" + appData.pendingBalances[phone].amount + ".\n\nDid they also clear this old pending balance today?")) {
+                    appData.pendingBalances[phone].amount = 0;
+                }
+            }
+
+            let tx = { id: Date.now(), date, phone, name, items: [...currentCart], subtotal, discount, total, status, paymentMethod: finalMethod };
+            appData.transactions.push(tx);
+            saveData();
+            
+            currentBillData = tx;
+            closePaymentModal();
+            prepareReceipt(tx);
+            
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById('bill-actions-section').classList.add('active');
+            updateDashboard();
+        }
+
+        // --- RECEIPT & PRINTING ---
+        function prepareReceipt(tx) {
+            document.getElementById('print-date').innerText = "Date: " + new Date(tx.date).toLocaleString();
+            document.getElementById('print-cust-name').innerText = "Cust: " + tx.name;
+            document.getElementById('print-cust-phone').innerText = "Mob: " + tx.phone;
+            
+            let tbody = document.getElementById('print-items');
+            tbody.innerHTML = '';
+            tx.items.forEach(item => {
+                tbody.innerHTML += `<tr><td>${item.name}</td><td>${item.qty}</td><td>${item.price}</td><td>${item.total.toFixed(2)}</td></tr>`;
+            });
+            
+            document.getElementById('print-subtotal').innerText = tx.subtotal.toFixed(2);
+            document.getElementById('print-discount').innerText = tx.discount.toFixed(2);
+            document.getElementById('print-total').innerText = tx.total.toFixed(2);
+            
+            let statusText = "⚠️ PENDING";
+            if (tx.status === 'paid') {
+                statusText = tx.paymentMethod === 'gpay' ? "✅ PAID (GPAY)" : "✅ PAID (CASH)";
+            }
+            document.getElementById('print-status').innerHTML = `Status: <strong>${statusText}</strong>`;
+        }
+
+        function printThermal() {
+            window.print();
+        }
+
+        function saveA4PDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+
+            doc.setDrawColor(0); doc.setLineWidth(0.5); doc.rect(5, 5, 200, 287); 
+            
+            doc.setFont("times", "bold"); doc.setFontSize(30); doc.text("AJ TRADERS", 105, 25, null, null, "center");
+            doc.setFontSize(11); doc.setFont("times", "normal"); doc.text("Opp. Veterinary Hospital, Chittur Road, Kozhinjampara, Palakkad", 105, 33, null, null, "center");
+            doc.setFontSize(12); doc.setFont("times", "bold"); doc.text("Mob: 9447324315", 195, 20, null, null, "right");
+            doc.line(10, 40, 200, 40); 
+            
+            doc.setFontSize(12); doc.setFont("times", "normal");
+            doc.text(`Date: ${new Date(currentBillData.date).toLocaleString()}`, 10, 50);
+            doc.text(`Customer Name: ${currentBillData.name}`, 10, 58);
+            doc.text(`Mobile: ${currentBillData.phone}`, 195, 58, null, null, "right");
+
+            let tableData = currentBillData.items.map(item => {
+                let dDisplay = item.discType === '%' ? `${item.discInput}%` : `Rs.${item.discInput}`;
+                return [item.name, item.qty, item.price, dDisplay, item.total.toFixed(2)];
+            });
+            
+            doc.autoTable({
+                startY: 65, theme: 'striped',
+                headStyles: { fillColor: [30, 41, 59], font: 'times', fontStyle: 'bold' }, bodyStyles: { font: 'times' },
+                head: [['Item Description', 'Qty', 'Price', 'Discount', 'Total Amount']], body: tableData,
+            });
+            
+            let finalY = doc.lastAutoTable.finalY + 15;
+            
+            doc.setFont("times", "normal");
+            doc.text(`Subtotal: Rs. ${currentBillData.subtotal.toFixed(2)}`, 195, finalY, null, null, "right");
+            doc.text(`Discount: Rs. ${currentBillData.discount.toFixed(2)}`, 195, finalY + 8, null, null, "right");
+            doc.setFontSize(16); doc.setFont("times", "bold");
+            doc.text(`Grand Total: Rs. ${currentBillData.total.toFixed(2)}`, 195, finalY + 20, null, null, "right");
+            
+            let statusText = "PENDING";
+            if (currentBillData.status === 'paid') {
+                statusText = currentBillData.paymentMethod === 'gpay' ? "PAID (GPAY)" : "PAID (CASH)";
+            }
+            doc.setFontSize(14); doc.text(`Status: ${statusText}`, 10, finalY + 20);
+            
+            doc.setFontSize(16); doc.setFont("times", "italic"); doc.text("Thank You for Shopping!", 105, 275, null, null, "center");
+            doc.setFontSize(12); doc.setFont("times", "normal"); doc.text("Please Visit Again", 105, 282, null, null, "center");
+
+            doc.save(`AJ_Traders_Bill_${currentBillData.id}.pdf`);
+        }
+
+        function resetBilling() {
+            currentCart = [];
+            currentBillData = {};
+            document.getElementById('cust-phone').value = '';
+            document.getElementById('cust-name').value = '';
+            document.getElementById('pending-alert').style.display = 'none';
+            renderCart();
+            showSection('billing-section');
+        }
+
+        // --- STOCK MANAGEMENT (EDIT SYSTEM) ---
+        function addStock() {
+            let name = document.getElementById('new-stock-name').value;
+            let price = parseFloat(document.getElementById('new-stock-price').value);
+            let qty = parseFloat(document.getElementById('new-stock-qty').value);
+            let discType = document.getElementById('new-stock-disc-type').value;
+            let discVal = parseFloat(document.getElementById('new-stock-disc-val').value) || 0;
+            
+            if(!name || !price || isNaN(qty)) return alert("Please fill Name, Price, and Quantity correctly.");
+            
+            appData.stocks.push({ id: Date.now(), name, price, qty, discType, discVal });
+            saveData();
+            
+            document.getElementById('new-stock-name').value = '';
+            document.getElementById('new-stock-price').value = '';
+            document.getElementById('new-stock-qty').value = '';
+            document.getElementById('new-stock-disc-val').value = '0';
+            
+            renderStock();
+        }
+
+        function renderStock() {
+            let tbody = document.getElementById('stock-body');
+            tbody.innerHTML = '';
+            
+            let sorted = [...appData.stocks].sort((a,b) => a.name.localeCompare(b.name));
+            
+            sorted.forEach(stock => {
+                let dType = stock.discType || '%';
+                let dVal = stock.discVal || 0;
+                let discountText = dVal > 0 ? (dType === '%' ? `${dVal}%` : `₹${dVal}`) : "None";
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td style="cursor:pointer; font-weight: bold; color: var(--primary);" onclick="showStockHistory(${stock.id}, '${stock.name}')" title="Click to view history">📦 ${stock.name}</td>
+                        <td>₹${stock.price}</td>
+                        <td><span style="background: ${stock.qty <= 5 ? '#fee2e2' : '#dcfce7'}; color: ${stock.qty <= 5 ? '#dc2626' : '#166534'}; padding: 4px 8px; border-radius: 4px; font-weight: bold;">${stock.qty}</span></td>
+                        <td><span class="discount-badge">${discountText}</span></td>
+                        <td>
+                            <button class="btn btn-edit" onclick="openEditStockModal(${stock.id})">✏️ Edit</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function openEditStockModal(id) {
+            let stock = appData.stocks.find(s => s.id == id);
+            if(!stock) return;
+
+            document.getElementById('edit-stock-id').value = stock.id;
+            document.getElementById('edit-stock-name').value = stock.name;
+            document.getElementById('edit-stock-price').value = stock.price;
+            document.getElementById('edit-stock-qty').value = stock.qty;
+            document.getElementById('edit-stock-disc-type').value = stock.discType || '%';
+            document.getElementById('edit-stock-disc-val').value = stock.discVal || 0;
+
+            document.getElementById('edit-stock-modal').classList.add('active');
+            document.getElementById('edit-stock-overlay').classList.add('active');
+        }
+
+        function closeEditStockModal() {
+            document.getElementById('edit-stock-modal').classList.remove('active');
+            document.getElementById('edit-stock-overlay').classList.remove('active');
+        }
+
+        function saveEditedStock() {
+            let id = document.getElementById('edit-stock-id').value;
+            let stockIndex = appData.stocks.findIndex(s => s.id == id);
+            
+            if(stockIndex !== -1) {
+                let newName = document.getElementById('edit-stock-name').value;
+                let newPrice = parseFloat(document.getElementById('edit-stock-price').value);
+                let newQty = parseFloat(document.getElementById('edit-stock-qty').value);
+                
+                if(!newName || isNaN(newPrice) || isNaN(newQty)) {
+                    return alert("Please ensure Name, Price, and Qty are filled correctly.");
+                }
+
+                appData.stocks[stockIndex].name = newName;
+                appData.stocks[stockIndex].price = newPrice;
+                appData.stocks[stockIndex].qty = newQty;
+                appData.stocks[stockIndex].discType = document.getElementById('edit-stock-disc-type').value;
+                appData.stocks[stockIndex].discVal = parseFloat(document.getElementById('edit-stock-disc-val').value) || 0;
+                
+                saveData();
+                renderStock();
+                closeEditStockModal();
+            }
+        }
+
+        function showStockHistory(id, name) {
+            document.getElementById('history-item-name').innerText = name;
+            let tbody = document.getElementById('history-body');
+            tbody.innerHTML = '';
+            
+            let found = false;
+            appData.transactions.forEach(tx => {
+                let item = tx.items.find(i => i.stockId == id);
+                if(item) {
+                    found = true;
+                    tbody.innerHTML += `<tr><td>${new Date(tx.date).toLocaleDateString()}</td><td>${tx.name}</td><td><span style="font-weight:bold; color:var(--danger);">- ${item.qty}</span></td></tr>`;
+                }
+            });
+            
+            if(!found) {
+                tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#64748b;">No sales history found for this item yet.</td></tr>`;
+            }
+            
+            document.getElementById('history-modal').classList.add('active');
+            document.getElementById('history-overlay').classList.add('active');
+        }
+
+        function closeHistoryModal() {
+            document.getElementById('history-modal').classList.remove('active');
+            document.getElementById('history-overlay').classList.remove('active');
+        }
+
+        function downloadStockReport() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            doc.setFont("times", "bold"); doc.setFontSize(26); doc.text("AJ TRADERS", 105, 18, null, null, "center");
+            doc.setFontSize(10); doc.setFont("times", "normal"); doc.text("Opp. Veterinary Hospital, Chittur Road, Kozhinjampara, Palakkad  |  Mob: 9447324315", 105, 25, null, null, "center");
+            
+            doc.setLineWidth(0.5); doc.line(14, 30, 196, 30);
+            
+            doc.setFont("times", "bold"); doc.setFontSize(16); doc.text("Complete Stock Report", 14, 40);
+            doc.setFontSize(11); doc.setFont("times", "normal"); doc.text(`Generated On: ${new Date().toLocaleString()}`, 14, 47);
+            
+            let data = appData.stocks.sort((a,b) => a.name.localeCompare(b.name)).map(s => [s.name, `Rs. ${s.price}`, s.qty]);
+            
+            doc.autoTable({ 
+                startY: 52, head: [['Product Name', 'Price', 'Balance Quantity']], body: data,
+                theme: 'grid', headStyles: { fillColor: [30, 41, 59] }
+            });
+            doc.save("AJ_Traders_Stock_Report.pdf");
+        }
+
+        // --- PENDING & CUSTOMERS ---
+        function renderPending() {
+            let tbody = document.getElementById('pending-body');
+            tbody.innerHTML = '';
+            let hasPending = false;
+            
+            for (let phone in appData.pendingBalances) {
+                let p = appData.pendingBalances[phone];
+                if(p.amount > 0) {
+                    hasPending = true;
+                    tbody.innerHTML += `
+                        <tr>
+                            <td style="font-weight:bold;">${p.name}</td>
+                            <td>${phone}</td>
+                            <td style="color: var(--danger); font-weight: bold; font-size: 16px;">₹${p.amount.toFixed(2)}</td>
+                            <td><button class="btn btn-success" style="padding: 8px 15px;" onclick="clearPending('${phone}')">✔ Mark as Paid</button></td>
+                        </tr>
+                    `;
+                }
+            }
+            if(!hasPending) tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding: 20px; color:#64748b;">No pending payments! 🎉</td></tr>`;
+        }
+
+        function clearPending(phone) {
+            if(confirm("Are you sure this customer has cleared their entire pending balance?")) {
+                appData.pendingBalances[phone].amount = 0;
+                saveData(); renderPending(); updateDashboard();
+            }
+        }
+
+        function addMonthlyCustomer() {
+            let name = document.getElementById('mc-name').value;
+            let phone = document.getElementById('mc-phone').value;
+            let address = document.getElementById('mc-address').value;
+
+            if(name && phone) {
+                let existingCust = appData.customers.find(c => c.phone === phone);
+                if(existingCust) {
+                    existingCust.name = name; existingCust.address = address; existingCust.type = 'monthly';
+                    alert("Existing Customer Updated to Monthly Customer Successfully!");
+                } else {
+                    appData.customers.push({name, phone, address, type: 'monthly'});
+                    alert("Monthly Customer Saved Successfully!");
+                }
+                saveData(); renderMonthlyCustomers();
+                document.getElementById('mc-name').value = ''; document.getElementById('mc-phone').value = ''; document.getElementById('mc-address').value = '';
+            } else {
+                alert("Please fill both Name and Mobile Number.");
+            }
+        }
+
+        function renderMonthlyCustomers() {
+            let tbody = document.getElementById('mc-body');
+            tbody.innerHTML = '';
+            let monthly = appData.customers.filter(c => c.type === 'monthly');
+            
+            if(monthly.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#64748b;">No monthly customers added yet.</td></tr>`;
+            } else {
+                monthly.forEach(c => {
+                    let addr = c.address ? c.address : '<span style="color:#94a3b8; font-style:italic;">No Address Saved</span>';
+                    tbody.innerHTML += `<tr><td style="font-weight:bold;">⭐ ${c.name}</td><td>${c.phone}</td><td>${addr}</td></tr>`;
+                });
+            }
+        }
+
+        // --- SALES REPORT ---
+        function downloadSalesReport() {
+            if(appData.transactions.length === 0) return alert("No sales data available yet.");
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            doc.setFont("times", "bold"); doc.setFontSize(26); doc.text("AJ TRADERS", 105, 18, null, null, "center");
+            doc.setFontSize(10); doc.setFont("times", "normal"); doc.text("Opp. Veterinary Hospital, Chittur Road, Kozhinjampara, Palakkad  |  Mob: 9447324315", 105, 25, null, null, "center");
+            doc.setLineWidth(0.5); doc.line(14, 30, 196, 30);
+            doc.setFont("times", "bold"); doc.setFontSize(16); doc.text("Sales Summary Report", 14, 40);
+            doc.setFontSize(11); doc.setFont("times", "normal"); doc.text(`Generated On: ${new Date().toLocaleString()}`, 14, 47);
+            
+            let totalSales = 0;
+            let data = appData.transactions.map(tx => {
+                if(tx.status === 'paid') totalSales += tx.total;
+                
+                let payMethod = tx.paymentMethod ? ` (${tx.paymentMethod.toUpperCase()})` : '';
+                let statusText = tx.status.toUpperCase() + (tx.status === 'paid' ? payMethod : '');
+
+                return [new Date(tx.date).toLocaleDateString(), tx.name, statusText, `Rs. ${tx.total.toFixed(2)}`];
+            });
+            
+            doc.autoTable({ 
+                startY: 52, head: [['Date', 'Customer Name', 'Status', 'Bill Total']], body: data,
+                theme: 'striped', headStyles: { fillColor: [30, 41, 59] }
+            });
+            
+            let finalY = doc.lastAutoTable.finalY + 15;
+            doc.setFontSize(16); doc.setFont("times", "bold"); doc.text(`Total Paid Revenue: Rs. ${totalSales.toFixed(2)}`, 14, finalY);
+            doc.save("AJ_Traders_Sales_Summary.pdf");
+        }
+
+        // --- FULL RESET UTILITY (SMART RESET) ---
+        function saveData() { localStorage.setItem('ajTradersData', JSON.stringify(appData)); }
+
+        function fullResetApp() {
+            if(confirm("⚠️ DANGER! ⚠️\n\nThis will permanently delete Customers, Pending Balances, and Sales History.\n\n✔️ YOUR STOCK ITEMS WILL NOT BE DELETED.\n\nAre you absolutely sure you want to do this?")) {
+                let check = prompt("To confirm the reset, please type 'RESET' in the box below:");
+                if(check === 'RESET') {
+                    let currentStocks = appData.stocks || [];
+                    let resetData = {
+                        stocks: currentStocks,
+                        customers: [],
+                        transactions: [],
+                        pendingBalances: {}
+                    };
+                    
+                    localStorage.setItem('ajTradersData', JSON.stringify(resetData));
+                    
+                    alert("App data (Except Stocks) has been completely erased. The page will now reload.");
+                    location.reload();
+                } else {
+                    alert("Reset cancelled.");
+                }
+            }
+        }
+
+        window.onload = () => { loadStockDropdown(); updateDashboard(); };
+
+    </script>
+</body>
+</html>
